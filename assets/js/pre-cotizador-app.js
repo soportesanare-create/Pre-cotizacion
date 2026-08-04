@@ -190,6 +190,9 @@
     state.services = state.services.map(item => {
       const src = servLookup[item.servicio];
       if (!src) return item;
+      // Honorario médico may be negotiated manually and must keep that amount
+      // when the pricing mode changes.
+      if (item.servicio === "HONORARIO MÉDICO" && item.precioManual) return item;
       // Services: base precio (bolsillo), then +15% for insurer
       const basePrice = Number(src.precio || 0);
       const newPrice = mode === 'aseguradora' ? basePrice * SERV_INSURANCE_SURCHARGE : basePrice;
@@ -276,11 +279,15 @@
     if (servTableBody) {
       servTableBody.innerHTML = state.services.map((item, idx) => {
         const itemSubtotal = (Number(item.precio) || 0) * (Number(item.qty) || 0) * (1 - (Number(item.discount) || 0) / 100);
+        const isMedicalFee = item.servicio === "HONORARIO MÉDICO";
+        const unitPrice = isMedicalFee
+          ? `<input class="quote-price-edit" type="number" min="0" step="0.01" data-edit-serv-price="${idx}" value="${Number(item.precio) || 0}" aria-label="Precio de honorario médico">`
+          : formatMoney(item.precio);
         return `
           <tr>
             <td>${item.servicio}</td>
             <td>${item.qty}</td>
-            <td>${formatMoney(item.precio)}</td>
+            <td>${unitPrice}</td>
             <td>${item.discount}%</td>
             <td>${formatMoney(itemSubtotal)}</td>
             <td><button class="quote-remove" type="button" data-del-serv="${idx}">✕</button></td>
@@ -296,6 +303,18 @@
           saveState();
           renderTables();
           updateStatus();
+        });
+      });
+
+      // Only Honorario Médico can be edited. The entered value is used
+      // immediately in the totals and is retained when insurance changes.
+      $$('[data-edit-serv-price]').forEach(input => {
+        input.addEventListener("change", () => {
+          const idx = Number(input.dataset.editServPrice);
+          const amount = Math.max(0, Number(input.value) || 0);
+          state.services[idx] = { ...state.services[idx], precio: amount, precioManual: true };
+          saveState();
+          renderTables();
         });
       });
     }
