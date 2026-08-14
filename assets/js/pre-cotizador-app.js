@@ -56,8 +56,8 @@
   // Surcharge multiplier for services when insurer is selected
   const SERV_INSURANCE_SURCHARGE = 1.15; // +15%
 
-  // Get the correct price for a data item given current pricing mode
-  // Pass isService=true to apply the 15% insurer surcharge on services
+  // Get the correct price for an item based on the current payment mode.
+  // Services may now carry their own bolsillo and aseguradora prices.
   function getPriceForItem(item, isService = false) {
     const mode = getPricingMode();
     if (mode === 'bolsillo') {
@@ -70,7 +70,9 @@
         if (item.precio_aseguradora != null) return Number(item.precio_aseguradora);
         return Number(item.precio || 0);
       } else {
-        // Servicios: base price + 15% surcharge
+        // Servicios: use the insurer price supplied in the updated catalog.
+        if (item.precio_aseguradora != null) return Number(item.precio_aseguradora);
+        // Backward-compatible fallback for services without dual prices.
         const base = Number(item.precio || 0);
         return base * SERV_INSURANCE_SURCHARGE;
       }
@@ -193,9 +195,9 @@
       // Honorario médico may be negotiated manually and must keep that amount
       // when the pricing mode changes.
       if (item.servicio === "HONORARIO MÉDICO" && item.precioManual) return item;
-      // Services: base precio (bolsillo), then +15% for insurer
-      const basePrice = Number(src.precio || 0);
-      const newPrice = mode === 'aseguradora' ? basePrice * SERV_INSURANCE_SURCHARGE : basePrice;
+      const newPrice = mode === 'aseguradora'
+        ? (src.precio_aseguradora != null ? Number(src.precio_aseguradora) : Number(src.precio || 0) * SERV_INSURANCE_SURCHARGE)
+        : (src.precio_bolsillo != null ? Number(src.precio_bolsillo) : Number(src.precio || 0));
       return { ...item, precio: newPrice };
     });
 
@@ -448,13 +450,14 @@
       select.innerHTML = "";
       list.forEach(s => {
         const opt = document.createElement("option");
-        const displayPrice = getPriceForItem(s, true); // isService=true → aplica +15% si aseguradora
+        const displayPrice = getPriceForItem(s, true);
         opt.value = JSON.stringify({
           servicio: s.servicio,
           precio: displayPrice,
-          precio_base: Number(s.precio || 0)  // guardamos base para repreciar correctamente
+          precio_bolsillo: s.precio_bolsillo != null ? Number(s.precio_bolsillo) : null,
+          precio_aseguradora: s.precio_aseguradora != null ? Number(s.precio_aseguradora) : null
         });
-        opt.textContent = `${s.servicio} — ${formatMoney(displayPrice)}${mode === 'aseguradora' ? ' (+15%)' : ''}`;
+        opt.textContent = `${s.servicio} — ${formatMoney(displayPrice)}`;
         select.appendChild(opt);
       });
 
