@@ -2136,6 +2136,34 @@ window.SANARE_PRE_COT_DATA = {
       "precio_aseguradora": 0
     },
     {
+    "ean": "7501165012523",
+    "nombre": "Dupilumab 300mg/2ml iny 2 jgp (DUPIXENT)",
+    "precio": 35562.30,
+    "precio_bolsillo": 43100.83,
+    "precio_aseguradora": 49731.72
+  },
+  {
+    "ean": "7501124819552",
+    "nombre": "Omalizumab 150mg 1ml (XOLARIS LISY)",
+    "precio": 13228.70,
+    "precio_bolsillo": 16776.00,
+    "precio_aseguradora": 19356.92
+  },
+  {
+    "ean": "7503042935109",
+    "nombre": "Omalizumab 150mg 1ml (OMLYCLO)",
+    "precio": 9775.00,
+    "precio_bolsillo": 10154.67,
+    "precio_aseguradora": 11716.92
+  },
+  {
+    "ean": "5000456033329",
+    "nombre": "Benralizumab 30 mg / ml caja c/ 1 jeg p (FASENRA)",
+    "precio": 65846.79,
+    "precio_bolsillo": 85665.33,
+    "precio_aseguradora": 98844.62
+  },
+    {
       "ean": "4260016380087",
       "nombre": "Ciclofosfamida 1g/50ml C/1 FA (ENDOXAN (IMPORTADO))",
       "precio": 0,
