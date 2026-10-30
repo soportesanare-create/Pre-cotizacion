@@ -2136,33 +2136,33 @@ window.SANARE_PRE_COT_DATA = {
       "precio_aseguradora": 0
     },
     {
-    "ean": "7501165012523",
-    "nombre": "Dupilumab 300mg/2ml iny 2 jgp (DUPIXENT)",
-    "precio": 35562.30,
-    "precio_bolsillo": 43100.83,
-    "precio_aseguradora": 49731.72
-  },
-  {
-    "ean": "7501124819552",
-    "nombre": "Omalizumab 150mg 1ml (XOLARIS LISY)",
-    "precio": 13228.70,
-    "precio_bolsillo": 16776.00,
-    "precio_aseguradora": 19356.92
-  },
-  {
-    "ean": "7503042935109",
-    "nombre": "Omalizumab 150mg 1ml (OMLYCLO)",
-    "precio": 9775.00,
-    "precio_bolsillo": 10154.67,
-    "precio_aseguradora": 11716.92
-  },
-  {
-    "ean": "5000456033329",
-    "nombre": "Benralizumab 30 mg / ml caja c/ 1 jeg p (FASENRA)",
-    "precio": 65846.79,
-    "precio_bolsillo": 85665.33,
-    "precio_aseguradora": 98844.62
-  },
+      "ean": "7501165012523",
+      "nombre": "Dupilumab 300mg/2ml iny 2 jgp (DUPIXENT)",
+      "precio": 35562.3,
+      "precio_bolsillo": 43100.83,
+      "precio_aseguradora": 49731.72
+    },
+    {
+      "ean": "7501124819552",
+      "nombre": "Omalizumab 150mg 1ml (XOLARIS LISY)",
+      "precio": 13228.7,
+      "precio_bolsillo": 16776,
+      "precio_aseguradora": 19356.92
+    },
+    {
+      "ean": "7503042935109",
+      "nombre": "Omalizumab 150mg 1ml (OMLYCLO)",
+      "precio": 9775,
+      "precio_bolsillo": 10154.67,
+      "precio_aseguradora": 11716.92
+    },
+    {
+      "ean": "5000456033329",
+      "nombre": "Benralizumab 30 mg / ml caja c/ 1 jeg p (FASENRA)",
+      "precio": 65846.79,
+      "precio_bolsillo": 85665.33,
+      "precio_aseguradora": 98844.62
+    },
     {
       "ean": "4260016380087",
       "nombre": "Ciclofosfamida 1g/50ml C/1 FA (ENDOXAN (IMPORTADO))",
@@ -2295,6 +2295,99 @@ window.SANARE_PRE_COT_DATA = {
       "precio": 0,
       "precio_bolsillo": 0,
       "precio_aseguradora": 0
+    },
+    {
+      "ean": "7502213140199",
+      "nombre": "Eritropoyetina Humana Recombinante 4000ui/1ml C (BIOYETIN)",
+      "precio": 7669.05,
+      "precio_bolsillo": 4601.43,
+      "precio_aseguradora": 7669.05,
+      "descripcion": "Eritropoyetina Humana Recombinante 4000ui/1ml C",
+      "nombre_comercial": "BIOYETIN",
+      "clasificacion": "INNOVADOR / PATENTE",
+      "tipo_de_uso": "QUIMIOTERAPIA",
+      "servicio_mezclado": "NO",
+      "pmp": 5285,
+      "bupa": 7669.05,
+      "axa": 7669.05,
+      "metlife": 7669.05,
+      "inbursa": 7669.05,
+      "plan_seguro": 7669.05,
+      "pa": "Eritropoyetina Humana Recombinante",
+      "lab": "SANFER",
+      "esquema_catalogo": "",
+      "dosis_usual": "",
+      "precio_optimizado": 4601.43,
+      "productividad_bolsillo": 345.11,
+      "productividad_bolsillo_20": 276.09,
+      "productividad_bolsillo_25": 345.11,
+      "productividad_bolsillo_30": 414.13,
+      "productividad_aseguradora": 1112.01,
+      "productividad_aseguradora_20": 889.61,
+      "productividad_aseguradora_25": 1112.01,
+      "productividad_aseguradora_30": 1334.42
+    },
+    {
+      "ean": "7501385494475",
+      "nombre": "Hierro Dextran 100mg/1ml CAJ C 3 FA (HI-DEX)",
+      "precio": 1147.62,
+      "precio_bolsillo": 688.57,
+      "precio_aseguradora": 1147.62,
+      "descripcion": "Hierro Dextran 100mg/1ml CAJ C 3 FA",
+      "nombre_comercial": "HI-DEX",
+      "clasificacion": "INNOVADOR / PATENTE",
+      "tipo_de_uso": "QUIMIOTERAPIA",
+      "servicio_mezclado": "NO",
+      "pmp": 627,
+      "bupa": 1147.62,
+      "axa": 1147.62,
+      "metlife": 1147.62,
+      "inbursa": 1147.62,
+      "plan_seguro": 1147.62,
+      "pa": "Hierro Dextran",
+      "lab": "SANFER",
+      "esquema_catalogo": "",
+      "dosis_usual": "",
+      "precio_optimizado": 688.57,
+      "productividad_bolsillo": 51.64,
+      "productividad_bolsillo_20": 41.31,
+      "productividad_bolsillo_25": 51.64,
+      "productividad_bolsillo_30": 61.97,
+      "productividad_aseguradora": 166.41,
+      "productividad_aseguradora_20": 133.12,
+      "productividad_aseguradora_25": 166.41,
+      "productividad_aseguradora_30": 199.69
+    },
+    {
+      "ean": "7502213149666",
+      "nombre": "Eritropoyetina 10000 Ui/0.75ml Sol Iny Jgp Caj C/1 (BIOYETIN)",
+      "precio": 4523.81,
+      "precio_bolsillo": 2714.29,
+      "precio_aseguradora": 4523.81,
+      "descripcion": "Eritropoyetina 10000 Ui/0.75ml Sol Iny Jgp Caj C/1",
+      "nombre_comercial": "BIOYETIN",
+      "clasificacion": "INNOVADOR / PATENTE",
+      "tipo_de_uso": "QUIMIOTERAPIA",
+      "servicio_mezclado": "NO",
+      "pmp": 3098,
+      "bupa": 4523.81,
+      "axa": 4523.81,
+      "metlife": 4523.81,
+      "inbursa": 4523.81,
+      "plan_seguro": 4523.81,
+      "pa": "Eritropoyetina",
+      "lab": "SANFER",
+      "esquema_catalogo": "",
+      "dosis_usual": "",
+      "precio_optimizado": 2714.29,
+      "productividad_bolsillo": 203.57,
+      "productividad_bolsillo_20": 162.86,
+      "productividad_bolsillo_25": 203.57,
+      "productividad_bolsillo_30": 244.29,
+      "productividad_aseguradora": 655.95,
+      "productividad_aseguradora_20": 524.76,
+      "productividad_aseguradora_25": 655.95,
+      "productividad_aseguradora_30": 787.14
     }
   ],
   "servicios": [
@@ -2723,6 +2816,34 @@ window.SANARE_PRE_COT_DATA = {
       "precio": 5175,
       "precio_bolsillo": 4500,
       "precio_aseguradora": 5175
+    },
+    {
+      "codigo": "ENVIO DE MEZCLA-MOR",
+      "servicio": "ENVIO DE MEZCLA-MOR",
+      "precio": 3857.14,
+      "precio_bolsillo": 3375,
+      "precio_aseguradora": 3857.14,
+      "bupa": 3857.14,
+      "axa": 3857.14,
+      "metlife": 3857.14,
+      "inbursa": 3857.14,
+      "plan_seguro": 3857.14,
+      "productividad_bolsillo": 0,
+      "productividad_aseguradora": 0
+    },
+    {
+      "codigo": "ENVIO DE MEZCLA-TIJ",
+      "servicio": "ENVIO DE MEZCLA-TIJ",
+      "precio": 5000,
+      "precio_bolsillo": 4375,
+      "precio_aseguradora": 5000,
+      "bupa": 5000,
+      "axa": 5000,
+      "metlife": 5000,
+      "inbursa": 5000,
+      "plan_seguro": 5000,
+      "productividad_bolsillo": 0,
+      "productividad_aseguradora": 0
     }
   ],
   "direcciones": [
@@ -2731,4 +2852,3 @@ window.SANARE_PRE_COT_DATA = {
     "Calle General Pedro María Anaya no. 551, col. Chapultepec Sur, municipio Morelia, Edo. Michoacán, CP. 58260"
   ]
 };
-

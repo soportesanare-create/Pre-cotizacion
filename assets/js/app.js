@@ -376,17 +376,23 @@ function initNativeQuote(){
   const medSource = (DATA.medicamentos || []).filter(m => m && m.nombre && !String(m.nombre).includes("Nombre del Artículo"));
   const servSource = (DATA.servicios || []).filter(s => s && s.servicio);
 
+  const catalogPrice = item => {
+    const insurance = String(qInsurance?.value ?? state.info.insurance ?? "").trim().toLowerCase();
+    const pocket = !insurance || insurance === "pago de bolsillo";
+    return Number((pocket ? item.precio_bolsillo : item.precio_aseguradora) ?? item.precio ?? 0);
+  };
+
   function renderMedOptions(){
     if(!qMedSelect) return;
     const term = (qMedSearch?.value || "").toLowerCase().trim();
     const sort = qMedSort?.value || "nombre";
     let list = medSource.filter(m => String(m.nombre).toLowerCase().includes(term) || String(m.ean || "").toLowerCase().includes(term));
-    list.sort((a,b) => sort === "precio" ? Number(b.precio||0) - Number(a.precio||0) : String(a.nombre).localeCompare(String(b.nombre), "es"));
+    list.sort((a,b) => sort === "precio" ? catalogPrice(b) - catalogPrice(a) : String(a.nombre).localeCompare(String(b.nombre), "es"));
     qMedSelect.innerHTML = "";
     list.slice(0, 250).forEach(m => {
       const opt = document.createElement("option");
-      opt.value = JSON.stringify({ean:m.ean, nombre:m.nombre, precio:Number(m.precio||0)});
-      opt.textContent = `${m.ean || "—"} — ${m.nombre} — ${quoteMoney(m.precio || 0)}`;
+      opt.value = JSON.stringify({ean:m.ean, nombre:m.nombre, precio:catalogPrice(m), precio_bolsillo:m.precio_bolsillo, precio_aseguradora:m.precio_aseguradora});
+      opt.textContent = `${m.ean || "—"} — ${m.nombre} — ${quoteMoney(catalogPrice(m))}`;
       qMedSelect.appendChild(opt);
     });
   }
@@ -399,11 +405,24 @@ function initNativeQuote(){
       .sort((a,b)=> String(a.servicio).localeCompare(String(b.servicio), "es"))
       .forEach(s => {
         const opt = document.createElement("option");
-        opt.value = JSON.stringify({servicio:s.servicio, precio:Number(s.precio||0)});
-        opt.textContent = `${s.servicio} — ${quoteMoney(s.precio || 0)}`;
+        opt.value = JSON.stringify({servicio:s.servicio, precio:catalogPrice(s), precio_bolsillo:s.precio_bolsillo, precio_aseguradora:s.precio_aseguradora});
+        opt.textContent = `${s.servicio} — ${quoteMoney(catalogPrice(s))}`;
         qServSelect.appendChild(opt);
       });
   }
+
+  qInsurance?.addEventListener("input", () => {
+    for (const item of [...state.meds, ...state.services]) {
+      const source = item.ean
+        ? medSource.find(m => m.ean === item.ean)
+        : servSource.find(s => s.servicio === item.servicio);
+      if (source) item.precio = catalogPrice(source);
+    }
+    renderMedOptions();
+    renderServOptions();
+    renderTables();
+    saveQuoteState(state);
+  });
 
   function totals(){
     const medSub = state.meds.reduce((acc, x) => acc + (Number(x.precio)||0) * (Number(x.qty)||0), 0);
