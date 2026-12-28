@@ -12,7 +12,7 @@
     "dayana": "Daya1106",
     "david": "dav1107",
     "alicia": "Ali1108",
-    "tijuana": "Tijuana2026"
+    "tijuana": "Tij!50732756faA9"
   };
 
   // State keys
@@ -77,6 +77,20 @@
     if ($('#qAddMed')) $('#qAddMed').textContent = 'Agregar producto';
     if ($('#qMedColumnTitle')) $('#qMedColumnTitle').textContent = 'Medicamento / insumo';
     if ($('#qTijuanaNote')) $('#qTijuanaNote').hidden = false;
+  }
+
+  function isMedicalFee(item) {
+    const name = String(item?.servicio || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase();
+    return name === 'HONORARIO MEDICO';
+  }
+
+  function serviceDiscount(item) {
+    if (isTijuana() && isMedicalFee(item)) return 0;
+    return Math.max(0, Math.min(100, Number(item.discount) || 0));
+  }
+
+  function serviceLineTotal(item) {
+    return (Number(item.precio) || 0) * (Number(item.qty) || 0) * (1 - serviceDiscount(item) / 100);
   }
 
   // Helper formatting functions
@@ -165,7 +179,9 @@
         state = {
           info: { ...state.info, ...(data.info || {}) },
           meds: data.meds || [],
-          services: data.services || []
+          services: (data.services || []).map(item => isTijuana() && isMedicalFee(item)
+            ? { ...item, discount: 0 }
+            : item)
         };
       }
     } catch (e) {
@@ -237,7 +253,7 @@
       if (!src) return item;
       // Honorario médico may be negotiated manually and must keep that amount
       // when the pricing mode changes.
-      if (item.servicio === "HONORARIO MÉDICO" && item.precioManual) return item;
+      if (isMedicalFee(item) && item.precioManual) return item;
       const newPrice = mode === 'aseguradora'
         ? (src.precio_aseguradora != null ? Number(src.precio_aseguradora) : Number(src.precio || 0) * SERV_INSURANCE_SURCHARGE)
         : (src.precio_bolsillo != null ? Number(src.precio_bolsillo) : Number(src.precio || 0));
@@ -323,18 +339,17 @@
     // 2. Services
     if (servTableBody) {
       servTableBody.innerHTML = state.services.map((item, idx) => {
-        const itemSubtotal = (Number(item.precio) || 0) * (Number(item.qty) || 0) * (1 - (Number(item.discount) || 0) / 100);
-        const isMedicalFee = item.servicio === "HONORARIO MÉDICO";
-        const unitPrice = isMedicalFee
-          ? `<input class="quote-price-edit" type="number" min="0" step="0.01" data-edit-serv-price="${idx}" value="${Number(item.precio) || 0}" aria-label="Precio de honorario médico">`
+        const itemSubtotal = serviceLineTotal(item);
+        const unitPrice = isMedicalFee(item)
+          ? `<input class="input quote-price-edit" id="quote-fee-${idx}" type="number" min="0" step="0.01" inputmode="decimal" data-edit-serv-price="${idx}" value="${Number(item.precio) || 0}" aria-label="Precio de honorario médico">`
           : formatMoney(item.precio);
         return `
           <tr>
             <td>${escapeHtml(item.servicio)}</td>
             <td>${item.qty}</td>
             <td>${unitPrice}</td>
-            <td>${item.discount}%</td>
-            <td>${formatMoney(itemSubtotal)}</td>
+            <td>${serviceDiscount(item)}%</td>
+            <td data-total-serv="${idx}">${formatMoney(itemSubtotal)}</td>
             <td><button class="quote-remove" type="button" data-del-serv="${idx}">✕</button></td>
           </tr>
         `;
@@ -354,19 +369,35 @@
       // Only Honorario Médico can be edited. The entered value is used
       // immediately in the totals and is retained when insurance changes.
       $$('[data-edit-serv-price]').forEach(input => {
-        input.addEventListener("change", () => {
+        const updateMedicalFee = () => {
           const idx = Number(input.dataset.editServPrice);
-          const amount = Math.max(0, Number(input.value) || 0);
-          state.services[idx] = { ...state.services[idx], precio: amount, precioManual: true };
+          const item = state.services[idx];
+          if (!item || !isMedicalFee(item)) return;
+          const raw = Number(input.value);
+          const amount = Number.isFinite(raw) ? Math.max(0, Math.round(raw * 100) / 100) : 0;
+          state.services[idx] = { ...item, precio: amount, precioManual: true, discount: serviceDiscount(item) };
+          const lineTotal = $(`[data-total-serv="${idx}"]`);
+          if (lineTotal) lineTotal.textContent = formatMoney(serviceLineTotal(state.services[idx]));
           saveState();
-          renderTables();
+          renderTotals();
+          updateStatus();
+        };
+        input.addEventListener("input", updateMedicalFee);
+        input.addEventListener("change", () => {
+          updateMedicalFee();
+          const item = state.services[Number(input.dataset.editServPrice)];
+          if (item) input.value = Number(item.precio).toFixed(2);
         });
       });
     }
 
-    // Recalculate totals
+    renderTotals();
+  }
+
+  // Recalculate totals without rebuilding the inputs while the user types.
+  function renderTotals() {
     const medTotal = state.meds.reduce((sum, item) => sum + (Number(item.precio) || 0) * (Number(item.qty) || 0), 0);
-    const servTotal = state.services.reduce((sum, item) => sum + (Number(item.precio) || 0) * (Number(item.qty) || 0) * (1 - (Number(item.discount) || 0) / 100), 0);
+    const servTotal = state.services.reduce((sum, item) => sum + serviceLineTotal(item), 0);
     const subtotalVal = medTotal + servTotal;
     const ivaVal = servTotal * 0.16; // IVA calculated ONLY on services
     const grandTotalVal = subtotalVal + ivaVal;
@@ -463,13 +494,18 @@
     // Services Dropdown
     const handleServiceDiscount = () => {
       const servSelect = $('#qServSelect');
-      if (!servSelect || !servSelect.value) return;
+      const discountInput = $('#qServDiscount');
+      if (!discountInput) return;
+      discountInput.disabled = false;
+      discountInput.title = 'Descuento (%)';
+      if (!servSelect || !servSelect.value) { discountInput.value = '0'; return; }
       try {
         const sObj = JSON.parse(servSelect.value);
         const isInfusion = String(sObj.servicio || "").toUpperCase().includes("INSUMOS Y SERVICIO DE INFUSIÓN");
-        if ($('#qServDiscount')) {
-          $('#qServDiscount').value = isInfusion ? "50" : "0";
-        }
+        const fixedFee = isTijuana() && isMedicalFee(sObj);
+        discountInput.value = fixedFee ? '0' : (isInfusion ? '50' : '0');
+        discountInput.disabled = fixedFee;
+        if (fixedFee) discountInput.title = 'El honorario médico se captura como importe final, sin descuento.';
       } catch (e) {}
     };
 
@@ -542,7 +578,9 @@
       try {
         const item = JSON.parse(select.value);
         const qtyVal = Math.max(1, Number($('#qServQty')?.value || 1));
-        const discVal = Math.max(0, Math.min(100, Number($('#qServDiscount')?.value || 0)));
+        const discVal = isTijuana() && isMedicalFee(item)
+          ? 0
+          : Math.max(0, Math.min(100, Number($('#qServDiscount')?.value || 0)));
         state.services.push({ ...item, qty: qtyVal, discount: discVal });
         saveState();
         renderTables();
