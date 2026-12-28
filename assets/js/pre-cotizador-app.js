@@ -11,31 +11,73 @@
     "anayely": "Ana1105",
     "dayana": "Daya1106",
     "david": "dav1107",
-    "alicia": "Ali1108"
+    "alicia": "Ali1108",
+    "tijuana": "Tij!50732756faA9"
   };
 
   // State keys
   const LS_QUOTE = "sanare_pre_quote_v1";
   const LS_THEME = "sanare_pre_theme_v1";
+  const LS_TIJUANA_QUOTE = "sanare_pre_quote_tijuana_v1";
+  let activeProfile = null;
+  const isTijuana = () => activeProfile === 'tijuana';
+  const getQuoteKey = () => isTijuana() ? LS_TIJUANA_QUOTE : LS_QUOTE;
+  function getCatalog() {
+    return (isTijuana() ? window.SANARE_TIJUANA_DATA : window.SANARE_PRE_COT_DATA)
+      || { direcciones: [], medicamentos: [], servicios: [] };
+  }
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
 
   // Login handler
   window.checkLogin = function() {
     const rawUser = $('#user').value.trim();
     const u = rawUser.toLowerCase();
     const p = $('#pass').value.trim();
-    if (USERS[u] && USERS[u] === p) {
-      $('#overlay').style.display = 'none';
-      // Use original casing if they typed it nicely, or capitalized version
-      state.info.kam = rawUser.charAt(0).toUpperCase() + rawUser.slice(1).toLowerCase();
-      $('#qKam').value = state.info.kam;
-      if ($('#quotePreparedBy')) {
-        $('#quotePreparedBy').textContent = `Pre cotización preparada por ${state.info.kam}`;
+    if (Object.prototype.hasOwnProperty.call(USERS, u) && USERS[u] === p) {
+      if (activeProfile !== null) return;
+      if (u === 'tijuana' && (!window.SANARE_TIJUANA_DATA?.medicamentos?.length || !window.SANARE_TIJUANA_DATA?.servicios?.length)) {
+        alert('No se pudo cargar el catálogo de Tijuana. Actualiza la página e intenta de nuevo.');
+        return;
       }
+      activeProfile = u;
+      loadState();
+      state.info.kam = rawUser.charAt(0).toUpperCase() + rawUser.slice(1).toLowerCase();
+      if (isTijuana()) configureTijuana();
+      initAuthenticatedQuote();
       saveState();
+      $('#overlay').style.display = 'none';
+      $('#pass').value = '';
     } else {
       alert("Usuario o contraseña incorrectos");
     }
   };
+
+  // El catálogo y borrador de Tijuana no se mezclan con los generales.
+  function configureTijuana() {
+    state.info.address = 'Tijuana';
+    state.info.phone = '';
+    state.info.insurance = 'Pago de bolsillo';
+    const insurance = $('#qInsurance');
+    if (insurance) {
+      const pocket = document.createElement('option');
+      pocket.value = 'Pago de bolsillo';
+      pocket.textContent = 'Pago de bolsillo';
+      insurance.replaceChildren(pocket);
+      insurance.disabled = true;
+    }
+    if ($('#qAddress')) $('#qAddress').disabled = true;
+    if ($('#quoteTitle')) $('#quoteTitle').textContent = 'Pre Cotizador SANARÉ · Tijuana';
+    if ($('#quoteSubtitle')) $('#quoteSubtitle').textContent = 'Catálogo Tijuana · tarifa de bolsillo';
+    if ($('#qMedSectionTitle')) $('#qMedSectionTitle').textContent = 'Medicamentos e insumos';
+    if ($('#qServSectionTitle')) $('#qServSectionTitle').textContent = 'Servicios e insumos';
+    if ($('#qMedSearch')) $('#qMedSearch').placeholder = 'Buscar medicamento, insumo o código...';
+    if ($('#qServSearch')) $('#qServSearch').placeholder = 'Buscar servicio, insumo o código...';
+    if ($('#qAddMed')) $('#qAddMed').textContent = 'Agregar producto';
+    if ($('#qMedColumnTitle')) $('#qMedColumnTitle').textContent = 'Medicamento / insumo';
+    if ($('#qTijuanaNote')) $('#qTijuanaNote').hidden = false;
+  }
 
   // Helper formatting functions
   function formatMoney(n) {
@@ -118,7 +160,7 @@
   // Load state from localStorage
   function loadState() {
     try {
-      const data = JSON.parse(localStorage.getItem(LS_QUOTE));
+      const data = JSON.parse(localStorage.getItem(getQuoteKey()));
       if (data && typeof data === "object") {
         state = {
           info: { ...state.info, ...(data.info || {}) },
@@ -134,7 +176,7 @@
   // Save state to localStorage
   function saveState() {
     try {
-      localStorage.setItem(LS_QUOTE, JSON.stringify(state));
+      localStorage.setItem(getQuoteKey(), JSON.stringify(state));
     } catch (e) {
       console.warn("Could not save quote state:", e);
     }
@@ -166,21 +208,21 @@
 
   // Reprice all cart items when insurance type changes
   function repriceCart() {
-    const DATA = window.SANARE_PRE_COT_DATA || { medicamentos: [], servicios: [] };
+    const DATA = getCatalog();
     const mode = getPricingMode();
 
     // Build lookup by EAN
     const medLookup = {};
     (DATA.medicamentos || []).forEach(m => {
-      if (m.ean) medLookup[m.ean] = m;
+      if (m.catalog_id || m.ean) medLookup[m.catalog_id || m.ean] = m;
     });
     const servLookup = {};
     (DATA.servicios || []).forEach(s => {
-      if (s.servicio) servLookup[s.servicio] = s;
+      if (s.catalog_id || s.servicio) servLookup[s.catalog_id || s.servicio] = s;
     });
 
     state.meds = state.meds.map(item => {
-      const src = medLookup[item.ean];
+      const src = medLookup[item.catalog_id || item.ean];
       if (!src) return item;
       if (mode === 'bolsillo' && src.precio_bolsillo != null) {
         return { ...item, precio: Number(src.precio_bolsillo) };
@@ -191,7 +233,7 @@
     });
 
     state.services = state.services.map(item => {
-      const src = servLookup[item.servicio];
+      const src = servLookup[item.catalog_id || item.servicio];
       if (!src) return item;
       // Honorario médico may be negotiated manually and must keep that amount
       // when the pricing mode changes.
@@ -256,8 +298,8 @@
         const itemSubtotal = (Number(item.precio) || 0) * (Number(item.qty) || 0);
         return `
           <tr>
-            <td>${item.nombre}</td>
-            <td>${item.ean || "—"}</td>
+            <td>${escapeHtml(item.nombre)}</td>
+            <td>${escapeHtml(item.ean || "—")}</td>
             <td>${item.qty}</td>
             <td>${formatMoney(item.precio)}</td>
             <td>${formatMoney(itemSubtotal)}</td>
@@ -288,7 +330,7 @@
           : formatMoney(item.precio);
         return `
           <tr>
-            <td>${item.servicio}</td>
+            <td>${escapeHtml(item.servicio)}</td>
             <td>${item.qty}</td>
             <td>${unitPrice}</td>
             <td>${item.discount}%</td>
@@ -341,7 +383,7 @@
 
   // Populate Dropdowns from pre-cotizador-data.js
   function initDropdowns() {
-    const DATA = window.SANARE_PRE_COT_DATA || { direcciones: [], medicamentos: [], servicios: [] };
+    const DATA = getCatalog();
 
     // Sede Dropdown
     const addressSelect = $('#qAddress');
@@ -394,11 +436,12 @@
       const modeLabel = mode === 'bolsillo' ? '💰 Bolsillo' : '🏥 Aseguradora';
 
       select.innerHTML = "";
-      list.slice(0, 300).forEach(m => {
+      (isTijuana() ? list : list.slice(0, 300)).forEach(m => {
         const displayPrice = getPriceForItem(m);
         const opt = document.createElement("option");
         // Store all prices + mode at add time so reprice can work
         opt.value = JSON.stringify({
+          ...(m.catalog_id ? { catalog_id: m.catalog_id } : {}),
           ean: m.ean,
           nombre: m.nombre,
           precio: displayPrice,
@@ -437,7 +480,7 @@
       const sort = $('#qServSort')?.value || "nombre";
 
       let list = servSource.filter(s => 
-        String(s.servicio).toLowerCase().includes(term)
+        String(s.servicio).toLowerCase().includes(term) || String(s.codigo || '').toLowerCase().includes(term)
       );
 
       if (sort === "precio") {
@@ -453,12 +496,13 @@
         const opt = document.createElement("option");
         const displayPrice = getPriceForItem(s, true);
         opt.value = JSON.stringify({
+          ...(s.catalog_id ? { catalog_id: s.catalog_id, codigo: s.codigo } : {}),
           servicio: s.servicio,
           precio: displayPrice,
           precio_bolsillo: s.precio_bolsillo != null ? Number(s.precio_bolsillo) : null,
           precio_aseguradora: s.precio_aseguradora != null ? Number(s.precio_aseguradora) : null
         });
-        opt.textContent = `${s.servicio} — ${formatMoney(displayPrice)}`;
+        opt.textContent = `${s.codigo ? s.codigo + ' - ' : ''}${s.servicio} - ${formatMoney(displayPrice)}`;
         select.appendChild(opt);
       });
 
@@ -518,13 +562,13 @@
       state.info = {
         patient: "",
         doctor: "",
-        insurance: "",
+        insurance: isTijuana() ? "Pago de bolsillo" : "",
         kam: state.info.kam || "CORPORATIVO",
         issueDate: getTodayString(0),
         validDate: getTodayString(30),
         scheduleDate: "",
-        address: window.SANARE_PRE_COT_DATA?.direcciones?.[0] || "",
-        phone: getPhoneForAddress(window.SANARE_PRE_COT_DATA?.direcciones?.[0] || ""),
+        address: getCatalog().direcciones?.[0] || "",
+        phone: getPhoneForAddress(getCatalog().direcciones?.[0] || ""),
         dx: "",
         scheme: ""
       };
@@ -533,6 +577,8 @@
       saveState();
       renderAll();
       if ($('#qAddress')) $('#qAddress').value = state.info.address;
+      if (typeof window._refreshMedDropdown === 'function') window._refreshMedDropdown();
+      if (typeof window._refreshServDropdown === 'function') window._refreshServDropdown();
     });
   }
 
@@ -852,11 +898,9 @@
     });
   }
 
-  // Document Loaded entry point
-  document.addEventListener("DOMContentLoaded", () => {
-    loadState();
+  // El perfil se valida antes de cargar datos, precios y borradores.
+  function initAuthenticatedQuote() {
     initDropdowns();
-    initTheme();
     renderAll();
     initReset();
     initPdfExport();
@@ -872,6 +916,12 @@
     bindField('#qScheduleDate', 'scheduleDate');
     bindField('#qDx', 'dx');
     bindField('#qScheme', 'scheme');
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    initTheme();
+    $('.login-card')?.addEventListener('keydown', event => { if (event.key === 'Enter') window.checkLogin(); });
+    $('#logoutBtn')?.addEventListener('click', () => { if (activeProfile !== null) location.reload(); });
   });
 
 })();

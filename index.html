@@ -45,6 +45,7 @@
         <h1>Pre Cotizador SANARÉ</h1>
       </div>
       <div class="topbar-actions">
+        <button id="logoutBtn" class="toggle-theme-btn" type="button" title="Cerrar sesión" aria-label="Cerrar sesión"><i class="fa-solid fa-right-from-bracket"></i><span>Salir</span></button>
         <button id="toggleThemeBtn" class="toggle-theme-btn" type="button">
           <i class="fa-solid fa-moon"></i>
           <span class="theme-label">Claro</span>
@@ -55,8 +56,8 @@
     <main id="cotizador" class="quote-shell">
       <div class="quote-head">
         <div>
-          <h2>Pre Cotizador SANARÉ</h2>
-          <div class="muted">Versión interna KAM para capturar, comparar y pre cotizar</div>
+          <h2 id="quoteTitle">Pre Cotizador SANARÉ</h2>
+          <div class="muted" id="quoteSubtitle">Versión interna KAM para capturar, comparar y pre cotizar</div>
         </div>
         <div class="quote-head-actions">
           <button class="quote-mini-btn" id="btnQuoteReset" type="button">
@@ -115,6 +116,7 @@
                 <option value="Zurich">Zurich</option>
                 <option value="Otra aseguradora">Otra aseguradora</option>
               </select>
+              <small id="qTijuanaNote" class="muted" hidden>El tarifario de Tijuana solo incluye precios de bolsillo.</small>
             </div>
             <div>
               <label class="lbl" for="qKam">KAM / Realizado por</label>
@@ -194,7 +196,7 @@
       <div class="quote-grid lower">
         <!-- Medicamentos -->
         <div class="card-flat">
-          <div class="section-title">Medicamentos</div>
+          <div class="section-title" id="qMedSectionTitle">Medicamentos</div>
           <div class="toolbar-grid">
             <input class="input" id="qMedSearch" type="text" placeholder="Buscar medicamento o código..." />
             <select class="input" id="qMedSort">
@@ -210,7 +212,7 @@
           <div class="table-wrap">
             <table class="quote-table" id="qMedTable">
               <thead>
-                <tr><th>Medicamento</th><th>Código</th><th>Cant.</th><th>P. unitario</th><th>Subtotal</th><th></th></tr>
+                <tr><th id="qMedColumnTitle">Medicamento</th><th>Código</th><th>Cant.</th><th>P. unitario</th><th>Subtotal</th><th></th></tr>
               </thead>
               <tbody></tbody>
             </table>
@@ -219,7 +221,7 @@
 
         <!-- Servicios -->
         <div class="card-flat">
-          <div class="section-title">Servicios</div>
+          <div class="section-title" id="qServSectionTitle">Servicios</div>
           <div class="toolbar-grid">
             <input class="input" id="qServSearch" type="text" placeholder="Buscar servicio..." />
             <select class="input" id="qServSort">
@@ -269,7 +271,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
   
   <script src="assets/js/pre-cotizador-data.js"></script>
-  <script src="assets/js/pre-cotizador-app.js"></script>
+  <script src="assets/js/tijuana-data.js?v=1"></script>
+  <script src="assets/js/pre-cotizador-app.js?v=tijuana-1"></script>
   <script src="assets/js/firebase-init.js"></script>
 </body>
 </html>

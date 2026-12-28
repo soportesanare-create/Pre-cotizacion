@@ -1,10 +1,9 @@
 /* Simple offline cache for static assets (GitHub Pages friendly). */
 // Bump this value whenever you deploy changes, so browsers don't keep old HTML/JS.
-const CACHE_NAME = "sanare-app-v1-5-r4";
+const CACHE_NAME = "sanare-app-v1-5-r5-tijuana";
 const ASSETS = [
   "./",
   "./index.html",
-  "./medico.html",
   "./kam.html",
   "./manifest.json",
   "./assets/css/styles.css",
@@ -12,6 +11,8 @@ const ASSETS = [
   "./assets/js/app.js",
   "./assets/js/pre-cotizador-data.js",
   "./assets/js/pre-cotizador-app.js",
+  "./assets/js/pre-cotizador-app.js?v=tijuana-1",
+  "./assets/js/tijuana-data.js?v=1",
   "./assets/img/icon-192.png",
   "./assets/img/icon-512.png",
   "./assets/img/sanare-wordmark.png",
