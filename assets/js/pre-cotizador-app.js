@@ -12,7 +12,7 @@
     "dayana": "Daya1106",
     "david": "dav1107",
     "alicia": "Ali1108",
-    "tijuana": "Tij!50732756faA9"
+    "tijuana": "Tijuana2026"
   };
 
   // State keys
